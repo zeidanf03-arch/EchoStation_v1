@@ -1,0 +1,33 @@
+name: EchoStation ethics gate
+
+on:
+  pull_request:
+  push:
+    branches: [main-f]
+
+permissions:
+  contents: read
+
+jobs:
+  ethics-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Run unit and integrity tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q
+      - name: Verify ledger chain if present
+        env:
+          PYTHONPATH: .
+        run: |
+          if [ -f ledger/events.jsonl ]; then
+            python -m echostation.cli verify
+          fi
